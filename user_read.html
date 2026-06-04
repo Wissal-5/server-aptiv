@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Data — VERSIGENT × APTIV</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="qrcode.min.js"></script>
+ 
+ <script src="app.js"></script>
+  
+  
+  
+  
+</head>
+
+<body>
+
+  <header></header>
+
+  <div class="page-wrapper">
+    <div class="card" style="margin-top:20px;">
+      <div class="section-title">Change my password</div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Ancien MDP</label><input id="oldPass" type="password"
+            placeholder="••••••••"></div>
+        <div class="form-group"><label class="form-label">Nouveau MDP</label><input id="newPassAdmin" type="password"
+            placeholder="••••••••"></div>
+        <div class="form-group"><label class="form-label">Confirmer</label><input id="confirmPass" type="password"
+            placeholder="••••••••"></div>
+      </div>
+      <button onclick="changeMyPassword()" style="margin-top:12px;">Change password</button>
+    </div><br>
+    <div class="card">
+      <div class="section-title">Data Overview — Read Only</div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input id="search" type="text" placeholder="Search by hostname...">
+        </div>
+        <button onclick="doSearch()">Search</button>
+      </div>
+      <div class="table-wrapper">
+        <table id="mainTable">
+          <thead>
+            <tr>
+              <th>Station Name</th>
+              <th>Hostname</th>
+              <th>Username</th>
+              <th>Password</th>
+              <th>IP Address</th>
+              <th>OS</th>
+              <th>QR Codes</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const token = sessionStorage.getItem("token");
+    const role = sessionStorage.getItem("role");
+
+    if (!token) {
+      window.location.replace("login.html");
+    }
+   
+  </script>
+  <script>
+
+  buildHeader('Read Only Access', 'badge-read', 'READ ONLY');
+
+    //  load initial data
+    apiFetch(`${API}/admin/search?key=`)
+      .then(data => renderTable(data, false, false))
+      .catch(() => { });
+
+    function doSearch() {
+      apiFetch(`${API}/admin/search?key=${encodeURIComponent(document.getElementById("search").value)}`)
+        .then(data => { renderTable(data, false, false); toast(`${data.length} résultat(s)`); })
+        .catch(() => toast("Search error", "error"));
+    }
+    function search() { doSearch(); }
+    
+  </script>
+</body>
+</html>

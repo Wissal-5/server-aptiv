@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Data — VERSIGENT × APTIV</title>
+  <link rel="stylesheet" href="style.css">
+  
+  <script src="qrcode.min.js"></script>
+</head>
+
+<body>
+
+  <header></header>
+
+
+  <div class="page-wrapper">
+
+    <div class="card" style="margin-top:20px;">
+      <div class="section-title">Change my password</div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Ancien MDP</label><input id="oldPass" type="password"
+            placeholder="••••••••"></div>
+        <div class="form-group"><label class="form-label">Nouveau MDP</label><input id="newPassAdmin" type="password"
+            placeholder="••••••••"></div>
+        <div class="form-group"><label class="form-label">Confirmer</label><input id="confirmPass" type="password"
+            placeholder="••••••••"></div>
+      </div>
+      <button onclick="changeMyPassword()" style="margin-top:12px;">Change password</button>
+    </div><br>
+    <div class="card">
+
+      <div class="section-title">Edit Data — Privileged Access</div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input id="search" type="text" placeholder="Search by hostname...">
+        </div>
+        <button onclick="doSearch()">Search</button>
+        <button onclick="openInsertModal()" class="btn-success">+ Insert Row</button>
+        <div
+          style="display:flex;align-items:center;gap:8px;background:rgba(6,15,30,0.5);border:1px solid var(--border-blue);border-radius:4px;padding:6px 12px;">
+          <svg style="width:14px;height:14px;color:var(--text-dim)" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <input type="file" id="file" style="width:auto;">
+        </div>
+        <button onclick="upload()">Import Excel</button>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="mainTable">
+          <thead>
+            <tr>
+              <th>Station Name</th>
+              <th>Hostname</th>
+              <th>Username</th>
+              <th>Password</th>
+              <th>IP Address</th>
+              <th>OS</th>
+              <th>QR Codes</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div class="modal-overlay" id="editModalOverlay">
+    <div class="modal">
+      <button class="modal-close" onclick="closeEditModal()">×</button>
+      <div class="modal-title"> Edit Row</div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Station Name</label><input id="em_state" type="text"
+            placeholder="Station name"></div>
+        <div class="form-group"><label class="form-label">Hostname</label><input id="em_hostname" type="text"
+            placeholder="Hostname"></div>
+        <div class="form-group"><label class="form-label">Username</label><input id="em_username" type="text"
+            placeholder="Username"></div>
+        <div class="form-group"><label class="form-label">Password</label><input id="em_password" type="text"
+            placeholder="Password"></div>
+        <div class="form-group"><label class="form-label">IP Address</label><input id="em_ip" type="text"
+            placeholder="0.0.0.0"></div>
+        <div class="form-group"><label class="form-label">OS</label><input id="em_os" type="text"
+            placeholder="Windows .."></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeEditModal()" style="color: white;">Cancel</button>
+        <button class="btn-success" onclick="saveEdit()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSERT MODAL -->
+  <div class="modal-overlay" id="insertModalOverlay">
+    <div class="modal">
+      <button class="modal-close" onclick="closeInsertModal()">×</button>
+      <div class="modal-title">+ Insert New Row</div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Station Name</label><input id="in_state" type="text"
+            placeholder="Station name"></div>
+        <div class="form-group"><label class="form-label">Hostname</label><input id="in_hostname" type="text"
+            placeholder="Hostname *"></div>
+        <div class="form-group"><label class="form-label">Username</label><input id="in_username" type="text"
+            placeholder="Username"></div>
+        <div class="form-group"><label class="form-label">Password</label><input id="in_password" type="text"
+            placeholder="Password"></div>
+        <div class="form-group"><label class="form-label">IP Address</label><input id="in_ip" type="text"
+            placeholder="0.0.0.0"></div>
+        <div class="form-group"><label class="form-label">OS</label><input id="in_os" type="text"
+            placeholder="Windows .."></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeInsertModal()" style="color:white;">Cancel</button>
+        <button onclick="saveInsert()">Insert Row</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const token = sessionStorage.getItem("token");
+    const role = sessionStorage.getItem("role");
+
+    if (!token) {
+      window.location.replace("login.html");
+    }
+  </script>
+  <script src="app.js"></script>
+  <script>
+
+    buildHeader('Privileged Access', 'badge-write', 'PRIVILEGE');
+
+    //  load initial data
+    apiFetch(`${API}/admin/search?key=`)
+      .then(data => renderTable(data, false, true))
+      .catch(() => { });
+
+    function doSearch() {
+      apiFetch(`${API}/admin/search?key=${encodeURIComponent(document.getElementById("search").value)}`)
+        .then(data => { renderTable(data, false, true); toast(`${data.length} résultat(s)`); })
+        .catch(() => toast("Search error", "error"));
+    }
+    function search() { doSearch(); }
+  </script>
+</body>
+
+</html>
